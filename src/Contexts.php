@@ -17,7 +17,7 @@ final class Contexts
     public const STUDENT = 'student';
 
     /** @return array<string, mixed>|null */
-    public static function findCoachByToken(string $token): ?array
+    public static function findCoachByToken(#[\SensitiveParameter] string $token): ?array
     {
         $context = self::findByToken($token);
 
@@ -29,7 +29,7 @@ final class Contexts
      *
      * @return array<string, mixed>|null
      */
-    public static function findByToken(string $token): ?array
+    public static function findByToken(#[\SensitiveParameter] string $token): ?array
     {
         if (!Token::looksValid($token)) {
             return null;

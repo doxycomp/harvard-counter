@@ -529,6 +529,31 @@ and a gitleaks pre-commit hook in `.githooks/`. CI runs all of it, plus the
 syntax check under PHP 8.2 and a gitleaks scan of the full history. Composer
 and npm are development dependencies only; deployment remains a `git pull`.
 
+### Mago's linter
+
+Added later, and only the linter: Mago also ships a formatter and an analyser,
+but the formatter would fight PHP-CS-Fixer over the same files and the analyser
+would duplicate PHPStan. What it adds over those two is reach — it lints the
+templates and the translation files as well, which is where PHPStan stops —
+and a second opinion pinned to PHP 8.2, the oldest supported version.
+
+Of the 294 issues the default rule set reported, most came from rules that
+describe a different kind of code base than this one: named arguments for every
+literal, no `else`, no `isset()`, method-count and complexity metrics on the
+static helper classes. Those are off in `mago.toml`, each with the reason
+written next to it, because a linter whose output is routinely ignored is worse
+than no linter. What survived was worth fixing: password and token parameters
+now carry `#[\SensitiveParameter]`, so a stack trace in debug mode cannot
+print them; two `empty()` checks say what they actually mean; a nested ternary
+became one decision per line. Two deliberate cases — `ini_set()` for the debug
+flag, and the WCAG constant `0.03928` quoted verbatim from the specification —
+carry an inline `@mago-expect` with the reason, so the rule stays on everywhere
+else.
+
+Mago is a single Rust binary, installed like gitleaks rather than through
+Composer, and runs in CI as its own job since it needs no PHP. The pre-commit
+hook runs it over staged files, which takes a few hundred milliseconds.
+
 ### Second collection: Fharvard (French)
 
 `data/collections/fharvard-fr/` holds the Fharvard corpus (Aubanel, Bayard,

@@ -24,19 +24,25 @@
     "scripts": {
         "lint": "@php bin/lint.php",
         "analyse": "phpstan analyse --memory-limit=512M --no-progress",
+        "mago": "mago lint",
+        "secrets": "gitleaks git --redact --no-banner",
         "cs": "php-cs-fixer fix --dry-run --diff",
         "cs:fix": "php-cs-fixer fix",
         "check": [
             "@lint",
             "@analyse",
+            "@mago",
             "@cs",
             "@php bin/check_translations.php",
-            "@php bin/check_contrast.php"
+            "@php bin/check_contrast.php",
+            "@secrets"
         ]
     },
     "scripts-descriptions": {
         "lint": "Syntax-check every PHP file.",
         "analyse": "Static analysis with PHPStan.",
+        "mago": "Lint with Mago, templates included.",
+        "secrets": "Scan the whole git history for secrets with gitleaks.",
         "cs": "Report coding-style deviations without changing anything.",
         "cs:fix": "Apply the coding style.",
         "check": "Everything CI runs, in one go."

@@ -126,12 +126,13 @@ if (Web::isPost()) {
             $theme = Web::stringParam('theme', $_POST);
             $mode = Web::stringParam('color_mode', $_POST);
             $defaultCollection = AdminPage::id('default_collection_id', $_POST);
+            $requestedActive = isset($_POST['is_active']) ? 1 : 0;
 
             Contexts::update($id, [
                 'name' => Str::truncate($name, 120, ''),
                 // A coach cannot switch themselves off — that would end their
                 // own link and sign-in in one click.
-                'is_active' => $isAdmin ? (isset($_POST['is_active']) ? 1 : 0) : (int) $coach['is_active'],
+                'is_active' => $isAdmin ? $requestedActive : (int) $coach['is_active'],
                 'locale' => $locale !== null && I18n::isSupported($locale) ? $locale : null,
                 'theme' => Theme::isTheme($theme) ? $theme : null,
                 'color_mode' => Theme::isMode($mode) && $mode !== 'system' ? $mode : null,

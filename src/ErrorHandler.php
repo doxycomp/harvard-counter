@@ -28,7 +28,11 @@ final class ErrorHandler
         $debug = (bool) Config::get('debug', false);
 
         error_reporting(E_ALL);
+        // Whether errors reach the browser is the one thing the debug flag is
+        // for, so it has to be decided at runtime rather than in php.ini.
+        // @mago-expect lint:no-ini-set
         ini_set('display_errors', $debug ? '1' : '0');
+        // @mago-expect lint:no-ini-set
         ini_set('log_errors', '1');
 
         set_exception_handler(static function (Throwable $e) use ($debug): void {

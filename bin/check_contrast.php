@@ -72,6 +72,9 @@ function parseThemes(string $css): array
 
 function channel(float $value): float
 {
+    // Left exactly as WCAG 2.1 writes it, so the formula can be compared
+    // against the specification character by character.
+    // @mago-expect lint:readable-literal
     return $value <= 0.03928 ? $value / 12.92 : (($value + 0.055) / 1.055) ** 2.4;
 }
 

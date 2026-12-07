@@ -1,0 +1,63 @@
+# Mago's linter. Runs in CI and with `composer mago`.
+#
+# Only the linter is used. The formatter would fight PHP-CS-Fixer, which owns
+# the coding style here, and the analyzer would overlap PHPStan; both are
+# therefore never invoked. See docs/BUILDPLAN.md for the reasoning.
+#
+# php-version is the *oldest* supported version, so syntax and semantics that
+# would break on 8.2 are reported even though development happens on 8.5.
+php-version = "8.2"
+
+[source]
+# Templates are included on purpose: they are the one part of the code base
+# PHPStan cannot see, because their variables arrive through extract().
+paths = ["src", "public", "bin", "templates", "lang", "config"]
+# Everyone's own config file, gitignored and never seen by CI. Linting it would
+# make `composer check` pass or fail depending on whose machine it runs on.
+excludes = ["config/config.php"]
+
+[linter]
+# Fail on warnings too, not only errors. Rules below note level stay advisory.
+minimum-fail-level = "warning"
+
+[linter.rules]
+# Rules switched off deliberately. Each one fires only on code that is the way
+# it is on purpose, so leaving it on would train everyone to ignore the output.
+
+# Would require `substr($s, offset: 0, length: 6)` for every literal argument.
+literal-named-argument = { enabled = false }
+
+# `else` and `isset()` are both used deliberately, and PHPStan narrows types
+# through `isset()`, which is why it appears so often in this code base.
+no-else-clause = { enabled = false }
+no-isset = { enabled = false }
+
+# Flag parameters are used knowingly, e.g. AdminPage::start($nav, $adminOnly).
+no-boolean-flag-parameter = { enabled = false }
+
+# Metrics rules, all aimed at the static helper classes (Auth, Collections,
+# Contexts, Web …). Those group related functions on purpose; splitting them to
+# satisfy a method count would scatter the code without making it clearer.
+cyclomatic-complexity = { enabled = false }
+too-many-methods = { enabled = false }
+kan-defect = { enabled = false }
+halstead = { enabled = false }
+
+# Thirteen hits, all false: translation strings whose key contains "password",
+# and the `hc_token` cookie-name constant. Real secrets are gitleaks' job.
+no-literal-password = { enabled = false }
+
+# Wants snake_case function names; the project uses camelCase throughout.
+function-name = { enabled = false }
+
+# `glob(...) ?: []` and `reset(...) ?: $fallback` are how a falsy — not null —
+# return is handled, which `??` cannot express.
+no-shorthand-ternary = { enabled = false }
+
+# Every hit is a three-line loop with a single filtering `if`; inverting those
+# into `if (!…) { continue; }` would add lines without adding clarity.
+prefer-early-continue = { enabled = false }
+
+# A template that ends in HTML needs its closing tag; only template files are
+# affected, and there the tag is correct rather than redundant.
+no-closing-tag = { exclude = ["templates/"] }

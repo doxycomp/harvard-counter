@@ -81,7 +81,7 @@ $basePath ??= '';
     <?php endif; ?>
 </header>
 
-<?php if (!empty($adminNav)): ?>
+<?php if ($adminNav ?? false): ?>
     <?= $view->render('admin/nav', ['active' => $navActive ?? '', 'isAdmin' => $isAdmin ?? false]) ?>
 <?php endif; ?>
 
