@@ -49,6 +49,23 @@ jobs:
         if: matrix.php == '8.5'
         run: composer cs
 
+  mago:
+    name: Lint (Mago)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # A single Rust binary, pinned like gitleaks below rather than installed
+      # through an action. Mago needs no PHP, so this job runs on its own.
+      - name: Install Mago
+        run: |
+          VERSION=1.65.1
+          mkdir -p "$RUNNER_TEMP/mago"
+          curl -sSfL "https://github.com/carthage-software/mago/releases/download/${VERSION}/mago-${VERSION}-x86_64-unknown-linux-gnu.tar.gz" \
+            | tar -xz -C "$RUNNER_TEMP/mago"
+          dirname "$(find "$RUNNER_TEMP/mago" -name mago -type f | head -1)" >> "$GITHUB_PATH"
+      - name: Lint
+        run: mago lint
+
   assets:
     name: CSS and JS
     runs-on: ubuntu-latest

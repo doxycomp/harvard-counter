@@ -1,6 +1,7 @@
 #!/bin/sh
 #
-# Refuse to commit anything that looks like a secret.
+# Refuse to commit anything that looks like a secret, or PHP that does not
+# pass the linter.
 #
 # Enabled per clone with:  git config core.hooksPath .githooks
 # (`npm install` does this for you through the "prepare" script.)
@@ -16,4 +17,15 @@ if ! command -v gitleaks >/dev/null 2>&1; then
     exit 1
 fi
 
-exec gitleaks git --pre-commit --staged --redact --no-banner --verbose
+gitleaks git --pre-commit --staged --redact --no-banner --verbose || exit 1
+
+# Mago is quick enough to run on every commit (a few hundred milliseconds for
+# this code base) and only looks at what is staged.
+if ! command -v mago >/dev/null 2>&1; then
+    echo "pre-commit: Mago is not installed, so staged PHP cannot be linted." >&2
+    echo "            Install it (https://mago.carthage.software/latest/en/guide/installation)," >&2
+    echo "            e.g. 'winget install CarthageSoftware.Mago' or 'brew install mago'." >&2
+    exit 1
+fi
+
+exec mago lint --staged

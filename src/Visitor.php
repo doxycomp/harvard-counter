@@ -79,8 +79,13 @@ final class Visitor
      * @param string|null $studentToken  ?s= from the query string
      * @param int|null    $contextId     the requested context row
      */
-    public static function resolve(?string $coachToken, ?string $studentToken, ?int $contextId): self
-    {
+    public static function resolve(
+        #[\SensitiveParameter]
+        ?string $coachToken,
+        #[\SensitiveParameter]
+        ?string $studentToken,
+        ?int $contextId,
+    ): self {
         $context = self::resolveContext($coachToken, $studentToken);
 
         if ($context === null) {
@@ -123,8 +128,12 @@ final class Visitor
      *
      * @return array<string, mixed>|null
      */
-    private static function resolveContext(?string $coachToken, ?string $studentToken): ?array
-    {
+    private static function resolveContext(
+        #[\SensitiveParameter]
+        ?string $coachToken,
+        #[\SensitiveParameter]
+        ?string $studentToken,
+    ): ?array {
         [$token, $kind] = match (true) {
             $coachToken !== null => [$coachToken, Contexts::COACH],
             $studentToken !== null => [$studentToken, Contexts::STUDENT],

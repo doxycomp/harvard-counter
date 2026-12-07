@@ -127,8 +127,11 @@ final class Web
     }
 
     /** The full access link for a coach (?t=) or student (?s=) token. */
-    public static function accessLink(string $token, string $kind = Contexts::COACH): string
-    {
+    public static function accessLink(
+        #[\SensitiveParameter]
+        string $token,
+        string $kind = Contexts::COACH,
+    ): string {
         $param = $kind === Contexts::STUDENT ? Visitor::PARAM_STUDENT : Visitor::PARAM_COACH;
 
         return self::baseUrl() . '?' . $param . '=' . rawurlencode($token);

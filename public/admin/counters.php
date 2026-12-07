@@ -22,7 +22,7 @@ use App\Web;
 
 [$vars, $view] = AdminPage::start('counters');
 
-const MAX_USES = 100000;
+const MAX_USES = 100_000;
 
 $scope = AdminPage::coachScope();
 

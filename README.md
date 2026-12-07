@@ -192,11 +192,19 @@ composer install     # PHPStan and PHP-CS-Fixer into vendor/
 npm install          # Prettier into node_modules/, and enables the git hooks
 ```
 
+Two tools are single binaries rather than packages, so install them with the
+system package manager:
+
+```bash
+winget install Gitleaks.Gitleaks CarthageSoftware.Mago   # Windows
+brew install gitleaks mago                               # macOS
+```
+
 `npm install` sets `core.hooksPath` to `.githooks/`, whose pre-commit hook scans
-staged changes with [gitleaks](https://github.com/gitleaks/gitleaks) and refuses
-the commit if anything looks like a secret. Install gitleaks itself separately
-(`winget install Gitleaks.Gitleaks`, `brew install gitleaks`, …); without it
-the hook refuses rather than letting unscanned changes through.
+staged changes with [gitleaks](https://github.com/gitleaks/gitleaks) and lints
+the staged PHP with [Mago](https://mago.carthage.software), refusing the commit
+if anything looks like a secret or fails the linter. Without either tool the
+hook refuses rather than letting unchecked changes through.
 
 ```bash
 php -S 127.0.0.1:8000 -t public   # development server
@@ -206,10 +214,21 @@ npm run format                    # apply Prettier to CSS and JS
 ```
 
 `composer check` runs, in order: a syntax check of every file
-(`bin/lint.php`), PHPStan at level 6, PHP-CS-Fixer (PER Coding Style 2.0) in
-dry-run mode, the translation check and the contrast check. CI runs the same on
-every pull request, plus the syntax check under PHP 8.2, Prettier, and a
-gitleaks scan of the whole history.
+(`bin/lint.php`), PHPStan at level 6, Mago's linter, PHP-CS-Fixer (PER Coding
+Style 2.0) in dry-run mode, the translation check, the contrast check and a
+gitleaks scan of the whole history. CI runs the same on every pull request,
+plus the syntax check under PHP 8.2 and Prettier.
+
+The three PHP tools do not overlap, and that is deliberate:
+
+- **PHPStan** checks types in `src/`, `public/` and `bin/`. It cannot see
+  templates, whose variables arrive through `extract()`.
+- **Mago** lints everything, templates and translation files included, and is
+  configured against PHP 8.2 — the oldest supported version — so syntax or
+  semantics that would break there are reported while developing on 8.5. Only
+  its linter is used: its formatter would fight PHP-CS-Fixer and its analyser
+  would duplicate PHPStan. `mago.toml` says why each disabled rule is off.
+- **PHP-CS-Fixer** owns the coding style, and nothing else touches formatting.
 
 UI strings live in `lang/<locale>/frontend.php` and `lang/<locale>/admin.php`.
 English is the reference locale; `check_translations.php` reports keys that are

@@ -33,7 +33,7 @@ use App\I18n;
 use App\Theme;
 
 /** Full link when base_url is configured; a relative one otherwise. */
-$link = static function (string $token): string {
+$link = static function (#[\SensitiveParameter] string $token): string {
     $base = trim((string) Config::get('base_url', ''));
 
     return ($base === '' ? '/' : rtrim($base, '/') . '/') . '?t=' . $token;

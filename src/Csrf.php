@@ -15,7 +15,7 @@ final class Csrf
 
     public static function token(): string
     {
-        if (empty($_SESSION[self::SESSION_KEY])) {
+        if (($_SESSION[self::SESSION_KEY] ?? '') === '') {
             $_SESSION[self::SESSION_KEY] = bin2hex(random_bytes(32));
         }
 

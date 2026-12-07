@@ -87,7 +87,7 @@ final class Session
     public static function setPreference(string $name, string $value, int $days = 365): void
     {
         setcookie($name, $value, [
-            'expires' => time() + ($days * 86400),
+            'expires' => time() + ($days * 86_400),
             'path' => '/',
             'secure' => (bool) Config::get('cookie_secure', true),
             'httponly' => true,

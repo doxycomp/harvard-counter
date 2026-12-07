@@ -39,14 +39,19 @@ final class Auth
         return self::adminCount() > 0;
     }
 
-    public static function createAdmin(string $username, string $password): int
+    public static function createAdmin(string $username, #[\SensitiveParameter] string $password): int
     {
         return self::createUser($username, $password, self::ROLE_ADMIN, null);
     }
 
     /** @param int|null $coachId required for, and only used by, the coach role */
-    public static function createUser(string $username, string $password, string $role, ?int $coachId): int
-    {
+    public static function createUser(
+        string $username,
+        #[\SensitiveParameter]
+        string $password,
+        string $role,
+        ?int $coachId,
+    ): int {
         return Db::insert(
             'INSERT INTO admin_users (username, password_hash, role, coach_id, created_at)
              VALUES (?, ?, ?, ?, NOW())',
@@ -81,7 +86,7 @@ final class Auth
         return Db::fetchValue('SELECT 1 FROM admin_users WHERE username = ?', [$username]) !== null;
     }
 
-    public static function attempt(string $username, string $password): bool
+    public static function attempt(string $username, #[\SensitiveParameter] string $password): bool
     {
         if (self::isThrottled()) {
             return false;
@@ -206,14 +211,14 @@ final class Auth
     }
 
     /** Confirm a password for an already signed-in account, e.g. before a change. */
-    public static function verifyPassword(int $adminId, string $password): bool
+    public static function verifyPassword(int $adminId, #[\SensitiveParameter] string $password): bool
     {
         $hash = Db::fetchValue('SELECT password_hash FROM admin_users WHERE id = ?', [$adminId]);
 
         return is_string($hash) && password_verify($password, $hash);
     }
 
-    public static function changePassword(int $adminId, string $password): void
+    public static function changePassword(int $adminId, #[\SensitiveParameter] string $password): void
     {
         Db::query(
             'UPDATE admin_users SET password_hash = ? WHERE id = ?',
@@ -222,8 +227,12 @@ final class Auth
     }
 
     /** @return string|null a translation key describing why, or null when fine */
-    public static function validatePassword(string $password, string $repeat): ?string
-    {
+    public static function validatePassword(
+        #[\SensitiveParameter]
+        string $password,
+        #[\SensitiveParameter]
+        string $repeat,
+    ): ?string {
         if (strlen($password) < self::MIN_PASSWORD_LENGTH) {
             return 'setup.admin.error.password_short';
         }
@@ -265,7 +274,7 @@ final class Auth
         Db::query('DELETE FROM login_attempts WHERE ip = ?', [Web::clientIp()]);
     }
 
-    private static function hash(string $password): string
+    private static function hash(#[\SensitiveParameter] string $password): string
     {
         return password_hash($password, self::algorithm(), self::options());
     }
@@ -279,7 +288,7 @@ final class Auth
     private static function options(): array
     {
         return defined('PASSWORD_ARGON2ID')
-            ? ['memory_cost' => 65536, 'time_cost' => 4, 'threads' => 1]
+            ? ['memory_cost' => 65_536, 'time_cost' => 4, 'threads' => 1]
             : [];
     }
 }
